@@ -44,7 +44,13 @@ EXPECTED_WORDS = 30
 
 
 def validate(text):
-    """Return a list of gate failures; empty means the line is valid."""
+    """Return a list of gate failures; empty means the line is valid.
+
+    Every gate mirrors the bounty brief: one line, one sentence, no
+    setup paragraph, no second sentence, no explainer. The word count
+    is checked as well as the length because a dropped or added word
+    would silently change the call itself.
+    """
     failures = []
     if not text or not text.strip():
         failures.append("empty or whitespace-only")
@@ -82,6 +88,12 @@ def main():
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ENTRY)
+    # Re-read what was written: the file on disk must be byte-identical
+    # to the validated line, so a partial write can never pass silently.
+    with open(path, encoding="utf-8") as handle:
+        if handle.read() != ENTRY:
+            print("output mismatch: %s" % path, file=sys.stderr)
+            return 1
 
     print(ENTRY)
     print(
